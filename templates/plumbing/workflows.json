@@ -1,0 +1,25 @@
+{
+  "vertical": "Plumbing",
+  "workflows": [
+    {
+      "name": "Plumbing Emergency Follow-up",
+      "description": "Fast follow-up for emergency plumbing leads",
+      "trigger": { "type": "contact.created", "config": {} },
+      "steps": [
+        { "id": "step1", "action": "send_sms", "config": { "template": "Hi {{firstName}}, we received your plumbing request! A technician is being dispatched. We'll call you within 15 minutes to confirm." } },
+        { "id": "step2", "action": "notify_team", "config": { "message": "URGENT: New plumbing lead - {{firstName}} {{lastName}} at {{phone}}", "channel": "sms" } },
+        { "id": "step3", "action": "send_sms", "config": { "template": "{{firstName}}, just confirming — our plumber is on the way. ETA: within the hour. We'll keep you updated!" }, "delay": { "value": 15, "unit": "minutes" } }
+      ]
+    },
+    {
+      "name": "Plumbing Membership Club Enrollment",
+      "description": "Post-job automation to enroll customers in maintenance membership",
+      "trigger": { "type": "appointment.completed", "config": {} },
+      "steps": [
+        { "id": "step1", "action": "send_sms", "config": { "template": "Thanks {{firstName}}! Hope everything's flowing smoothly. Did you know our Maintenance Club members get 15% off all services + priority scheduling?" }, "delay": { "value": 4, "unit": "hours" } },
+        { "id": "step2", "action": "send_email", "config": { "subject": "Join Our Plumbing Maintenance Club", "template": "<h2>Save on Future Services</h2><p>As a Maintenance Club member, you get:</p><ul><li>15% off all services</li><li>Priority scheduling</li><li>Annual plumbing inspection</li><li>No trip charge fees</li></ul>" }, "delay": { "value": 48, "unit": "hours" } },
+        { "id": "step3", "action": "add_tag", "config": { "tag": "membership-offered" } }
+      ]
+    }
+  ]
+}

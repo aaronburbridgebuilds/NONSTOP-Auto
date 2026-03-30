@@ -1,0 +1,27 @@
+{
+  "vertical": "HVAC",
+  "workflows": [
+    {
+      "name": "HVAC New Lead Follow-up",
+      "description": "Automated follow-up sequence when a new HVAC lead comes in",
+      "trigger": { "type": "contact.created", "config": { "source": "funnel:hvac" } },
+      "steps": [
+        { "id": "step1", "action": "send_sms", "config": { "template": "Hi {{firstName}}! Thanks for reaching out about your HVAC needs. We'd love to help. When works best for a quick call?" } },
+        { "id": "step2", "action": "send_email", "config": { "subject": "Welcome to {{businessName}}", "template": "<h2>Hi {{firstName}},</h2><p>Thanks for contacting us! We specialize in HVAC installation, repair, and maintenance. Our team is ready to help with whatever you need.</p><p>Reply to schedule your free consultation.</p>" }, "delay": { "value": 30, "unit": "minutes" } },
+        { "id": "step3", "action": "send_sms", "config": { "template": "{{firstName}}, just checking in! Did you have a chance to think about scheduling? We have openings this week." }, "delay": { "value": 24, "unit": "hours" } },
+        { "id": "step4", "action": "move_pipeline_stage", "config": { "stageName": "Contacted" }, "delay": { "value": 1, "unit": "minutes" } },
+        { "id": "step5", "action": "add_tag", "config": { "tag": "follow-up-sent" } }
+      ]
+    },
+    {
+      "name": "HVAC Post-Job Review Request",
+      "description": "Request a review after service is completed",
+      "trigger": { "type": "appointment.completed", "config": {} },
+      "steps": [
+        { "id": "step1", "action": "send_sms", "config": { "template": "Hi {{firstName}}, thanks for choosing us for your HVAC service! We hope everything is working perfectly. Would you mind leaving us a quick review? It really helps!" }, "delay": { "value": 2, "unit": "hours" } },
+        { "id": "step2", "action": "send_email", "config": { "subject": "How was your service?", "template": "<h2>Thanks, {{firstName}}!</h2><p>We hope your HVAC system is running great. Your feedback means the world to us. Please take a moment to share your experience.</p>" }, "delay": { "value": 24, "unit": "hours" } },
+        { "id": "step3", "action": "add_tag", "config": { "tag": "review-requested" } }
+      ]
+    }
+  ]
+}

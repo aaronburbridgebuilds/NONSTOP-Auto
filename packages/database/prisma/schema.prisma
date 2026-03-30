@@ -1,0 +1,471 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Multi-tenant Core ───────────────────────────────────────
+
+model Organization {
+  id               String   @id @default(cuid())
+  name             String
+  slug             String   @unique
+  settings         Json     @default("{}")
+  whitelabelConfig Json     @default("{}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  users         User[]
+  contacts      Contact[]
+  pipelines     Pipeline[]
+  workflows     Workflow[]
+  conversations Conversation[]
+  appointments  Appointment[]
+  calendarConfig CalendarConfig?
+  funnels       Funnel[]
+  campaigns     Campaign[]
+  integrations  Integration[]
+  events        Event[]
+  messageTemplates MessageTemplate[]
+}
+
+model User {
+  id             String   @id @default(cuid())
+  organizationId String
+  email          String   @unique
+  name           String
+  passwordHash   String
+  role           UserRole @default(MEMBER)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  appointments Appointment[] @relation("AssignedAppointments")
+
+  @@index([organizationId])
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+// ─── CRM Core ────────────────────────────────────────────────
+
+model Contact {
+  id              String   @id @default(cuid())
+  organizationId  String
+  firstName       String
+  lastName        String
+  email           String?
+  phone           String?
+  source          String?
+  tags            String[] @default([])
+  customFields    Json     @default("{}")
+  pipelineStageId String?
+  crmExternalId   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pipelineStage PipelineStage? @relation(fields: [pipelineStageId], references: [id])
+  conversations Conversation[]
+  appointments  Appointment[]
+  workflowExecutions WorkflowExecution[]
+  funnelSubmissions  FunnelSubmission[]
+  events        Event[]
+
+  @@index([organizationId])
+  @@index([organizationId, email])
+  @@index([organizationId, phone])
+  @@index([pipelineStageId])
+}
+
+model Pipeline {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  isDefault      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  stages       PipelineStage[]
+
+  @@index([organizationId])
+}
+
+model PipelineStage {
+  id         String @id @default(cuid())
+  pipelineId String
+  name       String
+  order      Int
+  color      String @default("#6366f1")
+
+  pipeline Pipeline  @relation(fields: [pipelineId], references: [id], onDelete: Cascade)
+  contacts Contact[]
+
+  @@index([pipelineId])
+}
+
+// ─── Messaging ───────────────────────────────────────────────
+
+model Conversation {
+  id             String        @id @default(cuid())
+  organizationId String
+  contactId      String
+  channel        ChannelType
+  lastMessageAt  DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  messages     Message[]
+
+  @@unique([contactId, channel])
+  @@index([organizationId])
+}
+
+model Message {
+  id             String         @id @default(cuid())
+  conversationId String
+  direction      MessageDirection
+  body           String
+  channel        ChannelType
+  status         MessageStatus  @default(QUEUED)
+  aiGenerated    Boolean        @default(false)
+  externalId     String?
+  metadata       Json           @default("{}")
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  createdAt      DateTime       @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+model MessageTemplate {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  channel        ChannelType
+  subject        String?
+  body           String
+  variables      String[] @default([])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+enum ChannelType {
+  SMS
+  EMAIL
+  VOICE
+  CHAT
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  RECEIVED
+}
+
+// ─── Workflows ───────────────────────────────────────────────
+
+model Workflow {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  description    String?
+  trigger        Json
+  steps          Json     @default("[]")
+  isActive       Boolean  @default(false)
+  templateId     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  executions   WorkflowExecution[]
+
+  @@index([organizationId])
+}
+
+model WorkflowExecution {
+  id          String              @id @default(cuid())
+  workflowId  String
+  contactId   String
+  currentStep Int                 @default(0)
+  status      WorkflowExecStatus  @default(RUNNING)
+  context     Json                @default("{}")
+  startedAt   DateTime            @default(now())
+  completedAt DateTime?
+  logs        WorkflowExecutionLog[]
+
+  workflow Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId])
+  @@index([contactId])
+}
+
+model WorkflowExecutionLog {
+  id          String   @id @default(cuid())
+  executionId String
+  stepIndex   Int
+  action      String
+  status      String
+  input       Json     @default("{}")
+  output      Json     @default("{}")
+  error       String?
+  executedAt  DateTime @default(now())
+
+  execution WorkflowExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+
+  @@index([executionId])
+}
+
+enum WorkflowExecStatus {
+  RUNNING
+  WAITING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+// ─── Calendar ────────────────────────────────────────────────
+
+model Appointment {
+  id             String            @id @default(cuid())
+  organizationId String
+  contactId      String
+  title          String
+  description    String?
+  startTime      DateTime
+  endTime        DateTime
+  status         AppointmentStatus @default(SCHEDULED)
+  assignedToId   String?
+  crmExternalId  String?
+  metadata       Json              @default("{}")
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  assignedTo   User?        @relation("AssignedAppointments", fields: [assignedToId], references: [id])
+
+  @@index([organizationId])
+  @@index([contactId])
+  @@index([startTime])
+}
+
+model CalendarConfig {
+  id             String @id @default(cuid())
+  organizationId String @unique
+  timezone       String @default("America/New_York")
+  bufferMinutes  Int    @default(15)
+  availability   Json   @default("{}")
+  bookingPageConfig Json @default("{}")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+// ─── Funnels ─────────────────────────────────────────────────
+
+model Funnel {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  slug           String
+  isPublished    Boolean  @default(false)
+  settings       Json     @default("{}")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  pages        FunnelPage[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+}
+
+model FunnelPage {
+  id       String @id @default(cuid())
+  funnelId String
+  name     String
+  slug     String
+  content  Json   @default("{}")
+  order    Int    @default(0)
+
+  funnel      Funnel             @relation(fields: [funnelId], references: [id], onDelete: Cascade)
+  submissions FunnelSubmission[]
+
+  @@index([funnelId])
+}
+
+model FunnelSubmission {
+  id           String   @id @default(cuid())
+  funnelPageId String
+  contactId    String?
+  data         Json
+  ipAddress    String?
+  userAgent    String?
+  submittedAt  DateTime @default(now())
+
+  funnelPage FunnelPage @relation(fields: [funnelPageId], references: [id], onDelete: Cascade)
+  contact    Contact?   @relation(fields: [contactId], references: [id])
+
+  @@index([funnelPageId])
+}
+
+// ─── Campaigns ───────────────────────────────────────────────
+
+model Campaign {
+  id             String         @id @default(cuid())
+  organizationId String
+  name           String
+  type           CampaignType
+  status         CampaignStatus @default(DRAFT)
+  targetFilter   Json           @default("{}")
+  steps          Json           @default("[]")
+  stats          Json           @default("{}")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  enrollments  CampaignEnrollment[]
+
+  @@index([organizationId])
+}
+
+model CampaignEnrollment {
+  id         String                   @id @default(cuid())
+  campaignId String
+  contactId  String
+  status     CampaignEnrollmentStatus @default(ACTIVE)
+  currentStep Int                     @default(0)
+  enrolledAt DateTime                 @default(now())
+  completedAt DateTime?
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@unique([campaignId, contactId])
+}
+
+enum CampaignType {
+  NURTURE
+  REACTIVATION
+  REVIEW_REQUEST
+  REFERRAL
+  MEMBERSHIP
+  CUSTOM
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum CampaignEnrollmentStatus {
+  ACTIVE
+  COMPLETED
+  OPTED_OUT
+  FAILED
+}
+
+// ─── CRM Integrations ───────────────────────────────────────
+
+model Integration {
+  id             String           @id @default(cuid())
+  organizationId String
+  provider       IntegrationProvider
+  credentials    Json             @default("{}")
+  config         Json             @default("{}")
+  syncEnabled    Boolean          @default(true)
+  lastSyncAt     DateTime?
+  lastSyncStatus String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  syncLogs     IntegrationSyncLog[]
+
+  @@unique([organizationId, provider])
+}
+
+model IntegrationSyncLog {
+  id            String   @id @default(cuid())
+  integrationId String
+  direction     String
+  recordType    String
+  recordCount   Int      @default(0)
+  status        String
+  error         String?
+  startedAt     DateTime @default(now())
+  completedAt   DateTime?
+
+  integration Integration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([integrationId])
+}
+
+enum IntegrationProvider {
+  SERVICETITAN
+  HOUSECALLPRO
+  JOBBER
+  JOBNIMBUS
+  ACCULYNX
+  LEAP
+  SALESRABBIT
+  SERVICE_BRIDGE
+  SERVICE_FUSION
+  IMPROVEIT360
+  JOBTREAD
+  SERA
+}
+
+// ─── Analytics ───────────────────────────────────────────────
+
+model Event {
+  id             String   @id @default(cuid())
+  organizationId String
+  contactId      String?
+  type           String
+  metadata       Json     @default("{}")
+  timestamp      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact?     @relation(fields: [contactId], references: [id])
+
+  @@index([organizationId, type])
+  @@index([organizationId, timestamp])
+  @@index([contactId])
+}

@@ -1,0 +1,24 @@
+{
+  "vertical": "HVAC",
+  "name": "HVAC Pre-Appointment 17-Touchpoint Nurture",
+  "description": "Automated nurture sequence with 17 touchpoints before appointment to maximize show rates and customer spend",
+  "steps": [
+    { "name": "Confirmation SMS", "type": "sms", "delayHours": 0, "template": "Your HVAC appointment is confirmed for {{appointmentDate}}! We look forward to helping you." },
+    { "name": "Welcome Email", "type": "email", "delayHours": 1, "template": "Welcome! Here's what to know about {{businessName}} and how we can help with your HVAC needs." },
+    { "name": "Testimonial SMS", "type": "sms", "delayHours": 12, "template": "See why homeowners trust us: '{{testimonialQuote}}' - {{testimonialName}}" },
+    { "name": "Technician Introduction", "type": "email", "delayHours": 24, "template": "Meet your technician! {{techName}} has {{techYears}} years of HVAC experience." },
+    { "name": "What to Expect SMS", "type": "sms", "delayHours": 36, "template": "Here's what to expect during your HVAC appointment: Our tech will inspect, diagnose, and provide a transparent estimate." },
+    { "name": "Social Proof Email", "type": "email", "delayHours": 48, "template": "We've helped hundreds of homeowners with their HVAC needs. Check out our recent reviews!" },
+    { "name": "Maintenance Tips SMS", "type": "sms", "delayHours": 60, "template": "Quick tip: Changing your HVAC filter every 1-3 months can improve efficiency by 15%!" },
+    { "name": "FAQ Email", "type": "email", "delayHours": 72, "template": "Common HVAC questions answered: How often should I service my system? What's the average lifespan?" },
+    { "name": "48h Reminder SMS", "type": "sms", "delayHours": -48, "template": "Reminder: Your HVAC appointment is in 2 days on {{appointmentDate}}. Reply YES to confirm." },
+    { "name": "Service Guarantee SMS", "type": "sms", "delayHours": -36, "template": "We stand behind our work with a 100% satisfaction guarantee. See you soon!" },
+    { "name": "24h Reminder SMS", "type": "sms", "delayHours": -24, "template": "Your HVAC appointment is tomorrow at {{appointmentTime}}. {{techName}} will be your technician." },
+    { "name": "Financing Options Email", "type": "email", "delayHours": -20, "template": "Need help with costs? We offer flexible financing options with payments as low as $X/month." },
+    { "name": "Preparation Tips SMS", "type": "sms", "delayHours": -12, "template": "Quick prep for your appointment: Make sure the area around your HVAC unit is clear and accessible." },
+    { "name": "Morning of SMS", "type": "sms", "delayHours": -4, "template": "Good morning! {{techName}} is heading to you today. ETA: {{appointmentTime}}." },
+    { "name": "En Route SMS", "type": "sms", "delayHours": -1, "template": "{{techName}} is on the way! Arriving in approximately 30 minutes." },
+    { "name": "Arrival Confirmation", "type": "sms", "delayHours": 0, "template": "{{techName}} has arrived. Your HVAC service is about to begin!" },
+    { "name": "Post-Arrival Email", "type": "email", "delayHours": 0.5, "template": "Thank you for welcoming {{techName}}. If you have any concerns during the service, don't hesitate to let us know." }
+  ]
+}

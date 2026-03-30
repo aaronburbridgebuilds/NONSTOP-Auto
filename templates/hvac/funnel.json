@@ -1,0 +1,51 @@
+{
+  "vertical": "HVAC",
+  "name": "HVAC Service Request Funnel",
+  "slug": "hvac-service",
+  "pages": [
+    {
+      "name": "Landing Page",
+      "slug": "request",
+      "content": {
+        "sections": [
+          {
+            "id": "hero",
+            "type": "hero",
+            "content": {
+              "headline": "Expert HVAC Service You Can Trust",
+              "subheadline": "24/7 Emergency Service | Licensed & Insured | Satisfaction Guaranteed",
+              "ctaText": "Get a Free Estimate",
+              "backgroundImage": null
+            }
+          },
+          {
+            "id": "form",
+            "type": "form",
+            "content": {
+              "headline": "Request Service",
+              "fields": [
+                { "id": "name", "label": "Full Name", "type": "text", "required": true },
+                { "id": "phone", "label": "Phone Number", "type": "phone", "required": true },
+                { "id": "email", "label": "Email", "type": "email", "required": false },
+                { "id": "service", "label": "Service Needed", "type": "select", "required": true, "options": ["AC Repair", "Heating Repair", "AC Installation", "Furnace Installation", "Maintenance", "Duct Cleaning", "Other"] },
+                { "id": "urgency", "label": "How Urgent?", "type": "select", "required": true, "options": ["Emergency (Today)", "This Week", "Flexible"] }
+              ],
+              "submitText": "Get My Free Estimate"
+            }
+          },
+          {
+            "id": "testimonials",
+            "type": "testimonials",
+            "content": {
+              "headline": "What Our Customers Say",
+              "items": [
+                { "name": "John D.", "text": "Fast, professional, and affordable. They fixed my AC in under 2 hours!", "rating": 5 },
+                { "name": "Sarah M.", "text": "Best HVAC company we've ever used. Highly recommend!", "rating": 5 }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

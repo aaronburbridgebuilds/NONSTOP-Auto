@@ -1,0 +1,15 @@
+{
+  "vertical": "Electrical",
+  "workflows": [
+    {
+      "name": "Electrical Lead Follow-up",
+      "description": "Automated follow-up for electrical service inquiries",
+      "trigger": { "type": "contact.created", "config": {} },
+      "steps": [
+        { "id": "step1", "action": "send_sms", "config": { "template": "Hi {{firstName}}! Thanks for reaching out about electrical service. Safety is our #1 priority. When can we schedule your appointment?" } },
+        { "id": "step2", "action": "send_email", "config": { "subject": "Your Electrical Service Request", "template": "<h2>Hi {{firstName}},</h2><p>Whether it's a panel upgrade, rewiring, EV charger installation, or emergency repair, our licensed electricians are ready to help.</p>" }, "delay": { "value": 1, "unit": "hours" } },
+        { "id": "step3", "action": "send_sms", "config": { "template": "{{firstName}}, friendly reminder — electrical issues shouldn't wait. We offer same-day service and free estimates. Book today!" }, "delay": { "value": 24, "unit": "hours" } }
+      ]
+    }
+  ]
+}

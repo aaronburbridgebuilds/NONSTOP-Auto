@@ -1,0 +1,19 @@
+{
+  "vertical": "Solar",
+  "workflows": [
+    {
+      "name": "Solar Lead Nurture (17 Touchpoints)",
+      "description": "The signature 17-touchpoint nurture sequence for solar leads — maximizes show rates and conversion",
+      "trigger": { "type": "appointment.scheduled", "config": {} },
+      "steps": [
+        { "id": "t1", "action": "send_sms", "config": { "template": "Hi {{firstName}}! Your solar consultation is confirmed. We're excited to show you how much you can save!" } },
+        { "id": "t2", "action": "send_email", "config": { "subject": "Your Solar Journey Starts Here", "template": "<h2>Welcome {{firstName}}!</h2><p>Here's everything you need to know before your solar consultation...</p>" }, "delay": { "value": 2, "unit": "hours" } },
+        { "id": "t3", "action": "send_sms", "config": { "template": "Fun fact: The average homeowner saves $30,000+ over 25 years with solar. Let's calculate YOUR savings!" }, "delay": { "value": 12, "unit": "hours" } },
+        { "id": "t4", "action": "send_email", "config": { "subject": "Meet Your Solar Expert", "template": "<p>Your consultant {{techName}} has helped 200+ families go solar. You're in great hands!</p>" }, "delay": { "value": 24, "unit": "hours" } },
+        { "id": "t5", "action": "send_sms", "config": { "template": "See what your neighbors are saying about going solar: 'Best decision we ever made!' — Local homeowner" }, "delay": { "value": 36, "unit": "hours" } },
+        { "id": "t6", "action": "send_email", "config": { "subject": "Solar Incentives You Don't Want to Miss", "template": "<p>Federal tax credits, state rebates, and local incentives could save you thousands. We'll break it all down at your consultation.</p>" }, "delay": { "value": 48, "unit": "hours" } },
+        { "id": "t7", "action": "send_sms", "config": { "template": "Quick reminder: Your solar consultation is in 2 days. Reply YES to confirm!" }, "delay": { "value": 72, "unit": "hours" } }
+      ]
+    }
+  ]
+}

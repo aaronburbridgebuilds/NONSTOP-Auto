@@ -1,0 +1,16 @@
+{
+  "vertical": "Roofing",
+  "workflows": [
+    {
+      "name": "Roofing Lead Follow-up",
+      "description": "Automated follow-up for new roofing leads",
+      "trigger": { "type": "contact.created", "config": { "source": "funnel:roofing" } },
+      "steps": [
+        { "id": "step1", "action": "send_sms", "config": { "template": "Hi {{firstName}}! Thanks for your interest in our roofing services. We'd love to schedule a free roof inspection. When works best?" } },
+        { "id": "step2", "action": "send_email", "config": { "subject": "Your Free Roof Inspection", "template": "<h2>Hi {{firstName}},</h2><p>Thanks for reaching out! We offer free roof inspections and honest assessments. Whether it's storm damage, a leak, or time for a new roof, we've got you covered.</p><p>Reply to schedule your free inspection.</p>" }, "delay": { "value": 1, "unit": "hours" } },
+        { "id": "step3", "action": "send_sms", "config": { "template": "{{firstName}}, just following up on your roofing inquiry. Storm season is approaching — let's make sure your roof is ready. Free inspection available this week!" }, "delay": { "value": 24, "unit": "hours" } },
+        { "id": "step4", "action": "send_sms", "config": { "template": "{{firstName}}, did you know we offer financing options for roofing projects? No money down, low monthly payments. Let's talk!" }, "delay": { "value": 72, "unit": "hours" } }
+      ]
+    }
+  ]
+}
